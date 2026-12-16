@@ -3,160 +3,649 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SmartFlow AI Scanner</title>
+  <title>SmartFlow AI Scanner - Live Signal & Demo P&L Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            midnight: '#0a0d18',
+            cardbg: '#111625',
+            cardborder: '#1e2642',
+            neoncyan: '#00f0ff',
+            neonpink: '#ff2e63',
+            neongreen: '#00e676',
+            neonpurple: '#a855f7'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0a0d18;
+      color: #f1f5f9;
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bg-cyber-grid {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.16), transparent 55%),
+        radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.08), transparent 45%),
+        linear-gradient(to bottom, #0a0d18, #070912);
+    }
+
+    @keyframes pulse-down {
+      0%, 100% { box-shadow: 0 0 24px rgba(255, 46, 99, 0.35), inset 0 0 24px rgba(255, 46, 99, 0.22); }
+      50% { box-shadow: 0 0 48px rgba(255, 46, 99, 0.68), inset 0 0 34px rgba(255, 46, 99, 0.4); }
+    }
+
+    @keyframes pulse-up {
+      0%, 100% { box-shadow: 0 0 24px rgba(0, 230, 118, 0.35), inset 0 0 24px rgba(0, 230, 118, 0.22); }
+      50% { box-shadow: 0 0 48px rgba(0, 230, 118, 0.68), inset 0 0 34px rgba(0, 230, 118, 0.4); }
+    }
+
+    @keyframes pulse-ready {
+      0%, 100% { box-shadow: 0 0 22px rgba(0, 240, 255, 0.2), inset 0 0 18px rgba(0, 240, 255, 0.14); }
+      50% { box-shadow: 0 0 38px rgba(0, 240, 255, 0.45), inset 0 0 26px rgba(0, 240, 255, 0.25); }
+    }
+
+    .glow-down {
+      animation: pulse-down 2.1s infinite ease-in-out;
+      border-color: #ff2e63;
+    }
+
+    .glow-up {
+      animation: pulse-up 2.1s infinite ease-in-out;
+      border-color: #00e676;
+    }
+
+    .glow-ready {
+      animation: pulse-ready 2.6s infinite ease-in-out;
+      border-color: rgba(0, 240, 255, 0.55);
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(147, 51, 234, 0.35);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-4">
-  <div class="max-w-md mx-auto space-y-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
-      <div>
-        <div class="font-extrabold text-lg text-white">SmartFlow AI Scanner</div>
-        <div class="text-xs text-emerald-400">Demo Practice &amp; Tracker</div>
+<body class="bg-cyber-grid min-h-screen text-slate-100 pb-12">
+
+  <div class="max-w-md mx-auto px-4 pt-4 space-y-4">
+    <!-- Top Header -->
+    <div class="bg-cardbg/95 border border-cardborder rounded-2xl p-3.5 flex items-center justify-between shadow-lg">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-950 border border-indigo-500/40 flex items-center justify-center text-neoncyan font-black text-lg">
+          SF
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base tracking-tight text-white">SmartFlow AI</span>
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-600/30 text-purple-300 border border-purple-400/30">LIVE SIM</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Multi-Pair Signal &amp; Demo P&amp;L Suite</p>
+        </div>
       </div>
-      <div id="sf-clock" class="font-mono text-sm font-bold text-cyan-400">00:00:00</div>
+      <div class="text-right">
+        <div id="sf-live-clock" class="font-mono text-sm font-bold text-neoncyan">00:00:00</div>
+        <div id="sf-candle-timer" class="text-[10px] font-semibold tracking-wider text-emerald-400">NEXT: --s</div>
+      </div>
     </div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <select id="sf-pair" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white">
-          <option value="EUR/USD (OTC)">EUR/USD (OTC)</option>
-          <option value="USD/PKR (OTC)">USD/PKR (OTC)</option>
-          <option value="CAD/CHF (OTC)">CAD/CHF (OTC)</option>
-          <option value="USD/BRL (OTC)">USD/BRL (OTC)</option>
-        </select>
-        <select id="sf-tf" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
-          <option value="1 min">1 min</option>
-          <option value="2 min">2 min</option>
-          <option value="5 min">5 min</option>
-        </select>
-      </div>
+    <!-- Navigation Tabs -->
+    <div class="bg-cardbg/95 border border-cardborder rounded-2xl p-1.5 grid grid-cols-3 gap-1.5">
+      <button id="tab-scanner" type="button" onclick="switchTab('scanner')" class="tab-active py-2.5 px-2 rounded-xl text-xs font-bold transition">
+        লাইভ সিগন্যাল
+      </button>
+      <button id="tab-chart" type="button" onclick="switchTab('chart')" class="py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/5 transition">
+        লাইভ চার্ট
+      </button>
+      <button id="tab-mtg" type="button" onclick="switchTab('mtg')" class="py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/5 transition">
+        MTG টেবিল
+      </button>
+    </div>
 
-      <div class="py-3 flex justify-center">
-        <div id="sf-dial" class="w-36 h-36 rounded-full border-2 border-cyan-400/60 bg-slate-950 flex flex-col items-center justify-center text-center">
-          <div id="sf-sig" class="text-xl font-black text-cyan-400">READY</div>
-          <div id="sf-sub" class="text-xs text-slate-400 mt-1">demo note</div>
+    <!-- Scanner Tab -->
+    <div id="view-scanner" class="space-y-4">
+      <div class="bg-cardbg/95 border border-cardborder rounded-2xl p-4 space-y-3.5 shadow-xl">
+        <!-- Pair & Market Tag -->
+        <div class="flex items-center justify-between gap-2">
+          <select id="sf-pair" onchange="onPairOrTfChange()" class="w-full bg-midnight border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-neoncyan">
+            <option value="EUR/USD (OTC)">EUR/USD (OTC)</option>
+            <option value="USD/PKR (OTC)">USD/PKR (OTC)</option>
+            <option value="CAD/CHF (OTC)">CAD/CHF (OTC)</option>
+            <option value="USD/BRL (OTC)">USD/BRL (OTC)</option>
+            <option value="GBP/USD (OTC)">GBP/USD (OTC)</option>
+            <option value="USD/JPY (OTC)">USD/JPY (OTC)</option>
+            <option value="AUD/CAD (OTC)">AUD/CAD (OTC)</option>
+            <option value="EUR/GBP (OTC)">EUR/GBP (OTC)</option>
+            <option value="NZD/USD (OTC)">NZD/USD (OTC)</option>
+            <option value="EUR/JPY (OTC)">EUR/JPY (OTC)</option>
+          </select>
+          <span class="shrink-0 text-xs font-bold px-2.5 py-2 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/30">OTC</span>
+        </div>
+
+        <!-- Timeframe Buttons (1m, 2m, 3m, 5m) -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" data-tf="1" onclick="selectTimeframe(1)" class="tf-btn py-2 rounded-xl text-xs font-bold bg-cyan-500/20 text-neoncyan border border-cyan-400/40">1m</button>
+          <button type="button" data-tf="2" onclick="selectTimeframe(2)" class="tf-btn py-2 rounded-xl text-xs font-bold bg-midnight text-slate-300 border border-slate-800">2m</button>
+          <button type="button" data-tf="3" onclick="selectTimeframe(3)" class="tf-btn py-2 rounded-xl text-xs font-bold bg-midnight text-slate-300 border border-slate-800">3m</button>
+          <button type="button" data-tf="5" onclick="selectTimeframe(5)" class="tf-btn py-2 rounded-xl text-xs font-bold bg-midnight text-slate-300 border border-slate-800">5m</button>
+        </div>
+
+        <!-- Interactive Tap-to-Scan Signal Dial -->
+        <div class="py-2 flex flex-col items-center justify-center">
+          <button id="sf-dial" type="button" onclick="generateLiveSignal(true)" class="w-44 h-44 rounded-full border-2 glow-ready flex flex-col items-center justify-center text-center bg-midnight/90 transition-all cursor-pointer active:scale-95">
+            <div id="sf-arrow" class="text-xs font-bold uppercase tracking-widest text-neoncyan">TAP FOR SIGNAL</div>
+            <div id="sf-signal-dir" class="text-2xl font-black tracking-wide text-white mt-0.5">READY</div>
+            <div id="sf-signal-conf" class="text-xs font-mono font-bold text-neoncyan mt-1">---%</div>
+            <div id="sf-signal-meta" class="text-[10px] text-slate-400 mt-0.5">1m • EUR/USD (OTC)</div>
+          </button>
+          <p class="text-[11px] text-slate-400 mt-2">ডায়ালে চাপ দিলে নতুন ডেমো সিগন্যাল ও এন্ট্রি পয়েন্ট আপডেট হবে</p>
+        </div>
+
+        <!-- Live Signal Details -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-midnight border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+            <span class="text-slate-400">Entry / Timing:</span>
+            <span id="sf-entry-time" class="font-mono font-bold text-white">--:--:--</span>
+          </div>
+          <div class="bg-midnight border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+            <span class="text-slate-400">Confidence:</span>
+            <span id="sf-conf-text" class="font-mono font-bold text-neoncyan">0%</span>
+          </div>
+          <div class="bg-midnight border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+            <span class="text-slate-400">Pressure:</span>
+            <span id="sf-pressure" class="font-bold text-slate-200">Neutral</span>
+          </div>
+          <div class="bg-midnight border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+            <span class="text-slate-400">Last Price:</span>
+            <span id="sf-price" class="font-mono font-bold text-emerald-400">1.08420</span>
+          </div>
+        </div>
+
+        <!-- Action Row -->
+        <div class="grid grid-cols-3 gap-2 pt-0.5">
+          <button type="button" onclick="generateLiveSignal(true)" class="col-span-2 py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold transition">
+            নতুন সিগন্যাল স্ক্যান করুন
+          </button>
+          <button id="sf-auto-btn" type="button" onclick="toggleAutoScan()" class="py-2.5 px-2 rounded-xl bg-midnight hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition">
+            Auto: OFF
+          </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="sfSetNote('CALL')" class="py-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">ডেমো CALL</button>
-        <button type="button" onclick="sfSetNote('PUT')" class="py-2.5 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-300 text-xs font-bold">ডেমো PUT</button>
+      <!-- Recent Signal Log -->
+      <div class="bg-cardbg/95 border border-cardborder rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-300">সাম্প্রতিক ডেমো সিগন্যাল লগ</span>
+          <button type="button" onclick="clearSignalLog()" class="text-[11px] text-slate-400 hover:text-white">মুছুন</button>
+        </div>
+        <div id="sf-signal-log" class="space-y-1.5 max-h-36 overflow-y-auto text-xs">
+          <div class="text-slate-500 text-[11px]">এখনো কোনো সিগন্যাল তৈরি হয়নি। ডায়ালে চাপ দিন।</div>
+        </div>
       </div>
     </div>
 
-    <div id="sf-tracker" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+    <!-- Live Chart Tab -->
+    <div id="view-chart" class="hidden space-y-4">
+      <div class="bg-cardbg/95 border border-cardborder rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div id="sf-chart-title" class="text-sm font-bold text-white">EUR/USD (OTC) • 1m</div>
+            <div class="text-[11px] text-slate-400">সিমুলেটেড লাইভ ক্যান্ডেল প্রিভিউ</div>
+          </div>
+          <span id="sf-chart-price" class="font-mono text-sm font-bold text-neoncyan">1.08420</span>
+        </div>
+        <canvas id="sf-candle-canvas" width="380" height="200" class="w-full rounded-xl bg-midnight border border-slate-800"></canvas>
+      </div>
+    </div>
+
+    <!-- MTG Table Tab -->
+    <div id="view-mtg" class="hidden space-y-4">
+      <div class="bg-cardbg/95 border border-cardborder rounded-2xl p-4 space-y-3">
+        <div class="text-sm font-bold text-white">MTG স্টেপ ক্যালকুলেটর (Demo)</div>
+        <p class="text-xs text-slate-400">
+          নিচের Stake ও Payout অনুযায়ী ডেমো অনুশীলনে পরবর্তী স্টেপের অঙ্ক দেখাচ্ছে।
+        </p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2">Step</th>
+                <th class="py-2">Amount ($)</th>
+                <th class="py-2">Cum. Risk ($)</th>
+              </tr>
+            </thead>
+            <tbody id="sf-mtg-tbody" class="divide-y divide-slate-800/70 font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SmartFlow AI Demo Win/Loss & Dollar Tracker -->
+    <div id="sf-tracker" class="bg-cardbg/95 border border-cardborder rounded-2xl p-4 space-y-3 shadow-xl">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-white">ডেমো রেজাল্ট ও ডলার হিসাব</h2>
-        <button type="button" onclick="sfReset()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg">Reset</button>
+        <h3 class="text-base font-bold text-white">ডেমো রেজাল্ট ও ডলার হিসাব</h3>
+        <button type="button" onclick="sfResetStats()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">Reset</button>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
         <div>
           <label class="block text-xs text-slate-400 mb-1">Stake ($)</label>
-          <input id="sf-stake" type="number" step="0.1" min="0.1" value="10" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          <input id="sf-stake" type="number" step="0.1" min="0.1" value="10" oninput="renderMtgTable()" class="w-full bg-midnight border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-neoncyan" />
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Payout (%)</label>
-          <input id="sf-payout" type="number" step="1" min="1" max="500" value="85" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          <input id="sf-payout" type="number" step="1" min="1" max="500" value="85" oninput="renderMtgTable()" class="w-full bg-midnight border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-neoncyan" />
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="sfAdd(true)" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">+ Win</button>
-        <button type="button" onclick="sfAdd(false)" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">- Loss</button>
+        <button type="button" onclick="sfRecordTrade(true)" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition">+ Win</button>
+        <button type="button" onclick="sfRecordTrade(false)" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm transition">- Loss</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2.5 bg-slate-950 border border-slate-800 rounded-xl p-3">
+      <div class="grid grid-cols-2 gap-2.5 bg-midnight border border-slate-800 rounded-xl p-3">
         <div>
           <div class="text-xs text-slate-400">মোট Win</div>
-          <div id="sf-w" class="text-lg font-bold text-emerald-400">0</div>
+          <div id="sf-wins" class="text-lg font-bold text-emerald-400 font-mono">0</div>
         </div>
         <div>
           <div class="text-xs text-slate-400">মোট Loss</div>
-          <div id="sf-l" class="text-lg font-bold text-rose-400">0</div>
+          <div id="sf-losses" class="text-lg font-bold text-rose-400 font-mono">0</div>
         </div>
         <div>
           <div class="text-xs text-slate-400">Win Rate</div>
-          <div id="sf-r" class="text-lg font-bold text-sky-400">0.0%</div>
+          <div id="sf-winrate" class="text-lg font-bold text-sky-400 font-mono">0.0%</div>
         </div>
         <div>
           <div class="text-xs text-slate-400">মোট ডলার (Net P&amp;L)</div>
-          <div id="sf-p" class="text-lg font-bold text-slate-100">$0.00</div>
+          <div id="sf-pnl" class="text-lg font-bold text-slate-100 font-mono">$0.00</div>
         </div>
       </div>
     </div>
 
-    <p class="text-[11px] text-slate-400 text-center">
-      কেবল ডেমো অনুশীলনের হিসাব রাখার জন্য। বাস্তব ট্রেডিংয়ে ঝুঁকি থাকে।
-    </p>
+    <div class="text-[11px] text-slate-400 text-center px-2 leading-relaxed">
+      সিমুলেশন ও ডেমো অনুশীলনের হিসাব রাখার টুল। কোনো সিগন্যাল বা চার্ট টুল ভবিষ্যতের মার্কেট গতিবিধি নিশ্চিত করতে পারে না; বাস্তব ট্রেডিংয়ে ঝুঁকি থাকে।
+    </div>
   </div>
 
   <script>
-    setInterval(function () {
-      const el = document.getElementById('sf-clock');
-      if (el) el.textContent = new Date().toTimeString().slice(0, 8);
-    }, 1000);
+    let currentTf = 1;
+    let autoScanTimer = null;
+    let livePrice = 1.08420;
+    let candles = [];
+    let signalHistory = [];
 
-    function sfSetNote(type) {
-      const dial = document.getElementById('sf-dial');
-      const sig = document.getElementById('sf-sig');
-      if (type === 'CALL') {
-        dial.className = 'w-36 h-36 rounded-full border-2 border-emerald-400 bg-slate-950 flex flex-col items-center justify-center text-center';
-        sig.className = 'text-xl font-black text-emerald-400';
-        sig.textContent = 'CALL';
-      } else {
-        dial.className = 'w-36 h-36 rounded-full border-2 border-rose-400 bg-slate-950 flex flex-col items-center justify-center text-center';
-        sig.className = 'text-xl font-black text-rose-400';
-        sig.textContent = 'PUT';
+    function getPairBasePrice(pair) {
+      const map = {
+        'EUR/USD (OTC)': 1.08420,
+        'USD/PKR (OTC)': 278.45,
+        'CAD/CHF (OTC)': 0.65180,
+        'USD/BRL (OTC)': 5.7420,
+        'GBP/USD (OTC)': 1.27150,
+        'USD/JPY (OTC)': 154.620,
+        'AUD/CAD (OTC)': 0.91420,
+        'EUR/GBP (OTC)': 0.85290,
+        'NZD/USD (OTC)': 0.59840,
+        'EUR/JPY (OTC)': 167.540
+      };
+      return map[pair] || 1.08420;
+    }
+
+    function seedCandles() {
+      const pair = document.getElementById('sf-pair').value;
+      livePrice = getPairBasePrice(pair);
+      candles = [];
+      let p = livePrice;
+      for (let i = 0; i < 16; i++) {
+        const open = p;
+        const delta = (Math.random() - 0.48) * (p > 10 ? 0.35 : 0.0014);
+        const close = Math.max(0.0001, open + delta);
+        const high = Math.max(open, close) + Math.abs(delta) * 0.45;
+        const low = Math.min(open, close) - Math.abs(delta) * 0.45;
+        candles.push({ open, high, low, close });
+        p = close;
+      }
+      livePrice = p;
+      updatePriceDisplays();
+    }
+
+    function updatePriceDisplays() {
+      const decimals = livePrice > 10 ? 2 : 5;
+      const formatted = livePrice.toFixed(decimals);
+      const pEl = document.getElementById('sf-price');
+      const cEl = document.getElementById('sf-chart-price');
+      if (pEl) pEl.textContent = formatted;
+      if (cEl) cEl.textContent = formatted;
+      const pair = document.getElementById('sf-pair').value;
+      const tEl = document.getElementById('sf-chart-title');
+      if (tEl) tEl.textContent = pair + ' • ' + currentTf + 'm';
+    }
+
+    function switchTab(tabName) {
+      ['scanner', 'chart', 'mtg'].forEach(function (name) {
+        const view = document.getElementById('view-' + name);
+        const btn = document.getElementById('tab-' + name);
+        if (name === tabName) {
+          view.classList.remove('hidden');
+          btn.className = 'tab-active py-2.5 px-2 rounded-xl text-xs font-bold transition';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/5 transition';
+        }
+      });
+      if (tabName === 'chart') {
+        drawCandles();
+      } else if (tabName === 'mtg') {
+        renderMtgTable();
       }
     }
 
-    (function () {
-      const KEY = 'smartflow_clean_v1';
-      function load() {
-        try {
-          const d = JSON.parse(localStorage.getItem(KEY));
-          return { w: Number(d?.w) || 0, l: Number(d?.l) || 0, p: Number(d?.p) || 0 };
-        } catch {
-          return { w: 0, l: 0, p: 0 };
-        }
-      }
-      function save(s) {
-        localStorage.setItem(KEY, JSON.stringify(s));
-      }
-      function draw() {
-        const s = load();
-        const total = s.w + s.l;
-        const rate = total > 0 ? ((s.w / total) * 100).toFixed(1) : '0.0';
-        document.getElementById('sf-w').textContent = s.w;
-        document.getElementById('sf-l').textContent = s.l;
-        document.getElementById('sf-r').textContent = rate + '%';
-        const pEl = document.getElementById('sf-p');
-        const sign = s.p > 0 ? '+' : s.p < 0 ? '-' : '';
-        pEl.textContent = sign + '$' + Math.abs(s.p).toFixed(2);
-        pEl.className = 'text-lg font-bold ' + (s.p > 0 ? 'text-emerald-400' : s.p < 0 ? 'text-rose-400' : 'text-slate-100');
-      }
-      window.sfAdd = function (isWin) {
-        const stake = parseFloat(document.getElementById('sf-stake').value);
-        const payout = parseFloat(document.getElementById('sf-payout').value) || 0;
-        if (isNaN(stake) || stake <= 0) return;
-        const s = load();
-        if (isWin) {
-          s.w += 1;
-          s.p += stake * (payout / 100);
+    function selectTimeframe(tf) {
+      currentTf = tf;
+      document.querySelectorAll('.tf-btn').forEach(function (btn) {
+        const val = Number(btn.getAttribute('data-tf'));
+        if (val === tf) {
+          btn.className = 'tf-btn py-2 rounded-xl text-xs font-bold bg-cyan-500/20 text-neoncyan border border-cyan-400/40';
         } else {
-          s.l += 1;
-          s.p -= stake;
+          btn.className = 'tf-btn py-2 rounded-xl text-xs font-bold bg-midnight text-slate-300 border border-slate-800';
         }
-        save(s);
-        draw();
+      });
+      updateMetaLabel();
+      updatePriceDisplays();
+      drawCandles();
+    }
+
+    function onPairOrTfChange() {
+      seedCandles();
+      updateMetaLabel();
+      drawCandles();
+    }
+
+    function updateMetaLabel() {
+      const pair = document.getElementById('sf-pair').value;
+      const meta = document.getElementById('sf-signal-meta');
+      if (meta) meta.textContent = currentTf + 'm • ' + pair;
+    }
+
+    function generateLiveSignal(recordLog) {
+      const pair = document.getElementById('sf-pair').value;
+      const isUp = Math.random() >= 0.5;
+      const confidence = Math.floor(72 + Math.random() * 21); // 72% - 92% simulated score
+      const dirText = isUp ? 'UP (CALL)' : 'DOWN (PUT)';
+      const now = new Date();
+      const entryDate = new Date(now.getTime() + 10000);
+      const entryTimeStr = entryDate.toTimeString().slice(0, 8);
+
+      const dial = document.getElementById('sf-dial');
+      const arrow = document.getElementById('sf-arrow');
+      const dirEl = document.getElementById('sf-signal-dir');
+      const confDial = document.getElementById('sf-signal-conf');
+      const confText = document.getElementById('sf-conf-text');
+      const entryEl = document.getElementById('sf-entry-time');
+      const pressEl = document.getElementById('sf-pressure');
+
+      dial.classList.remove('glow-ready', 'glow-up', 'glow-down');
+      if (isUp) {
+        dial.classList.add('glow-up');
+        arrow.textContent = '▲ BULLISH BIAS';
+        arrow.className = 'text-xs font-bold uppercase tracking-widest text-emerald-400';
+        dirEl.textContent = 'UP';
+        dirEl.className = 'text-2xl font-black tracking-wide text-emerald-400 mt-0.5';
+        confDial.className = 'text-xs font-mono font-bold text-emerald-300 mt-1';
+        pressEl.textContent = 'Buyers Active';
+        pressEl.className = 'font-bold text-emerald-400';
+      } else {
+        dial.classList.add('glow-down');
+        arrow.textContent = '▼ BEARISH BIAS';
+        arrow.className = 'text-xs font-bold uppercase tracking-widest text-rose-400';
+        dirEl.textContent = 'DOWN';
+        dirEl.className = 'text-2xl font-black tracking-wide text-rose-400 mt-0.5';
+        confDial.className = 'text-xs font-mono font-bold text-rose-300 mt-1';
+        pressEl.textContent = 'Sellers Active';
+        pressEl.className = 'font-bold text-rose-400';
+      }
+
+      confDial.textContent = confidence + '%';
+      confText.textContent = confidence + '%';
+      entryEl.textContent = entryTimeStr;
+      updateMetaLabel();
+
+      if (recordLog) {
+        signalHistory.unshift({
+          pair,
+          tf: currentTf + 'm',
+          dir: dirText,
+          isUp,
+          confidence,
+          entryTime: entryTimeStr
+        });
+        if (signalHistory.length > 10) signalHistory.pop();
+        renderSignalLog();
+      }
+    }
+
+    function renderSignalLog() {
+      const container = document.getElementById('sf-signal-log');
+      if (!container) return;
+      if (signalHistory.length === 0) {
+        container.innerHTML = '<div class="text-slate-500 text-[11px]">এখনো কোনো সিগন্যাল তৈরি হয়নি। ডায়ালে চাপ দিন।</div>';
+        return;
+      }
+      container.innerHTML = signalHistory.map(function (item) {
+        const badgeColor = item.isUp ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' : 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+        return (
+          '<div class="flex items-center justify-between bg-midnight border border-slate-800/80 rounded-lg px-2.5 py-1.5">' +
+            '<span class="font-semibold text-slate-200">' + item.pair + ' <span class="text-slate-400">(' + item.tf + ')</span></span>' +
+            '<span class="font-mono font-bold px-1.5 py-0.5 rounded border ' + badgeColor + '">' + item.dir + ' ' + item.confidence + '%</span>' +
+            '<span class="font-mono text-slate-400">' + item.entryTime + '</span>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function clearSignalLog() {
+      signalHistory = [];
+      renderSignalLog();
+    }
+
+    function toggleAutoScan() {
+      const btn = document.getElementById('sf-auto-btn');
+      if (autoScanTimer) {
+        clearInterval(autoScanTimer);
+        autoScanTimer = null;
+        btn.textContent = 'Auto: OFF';
+        btn.className = 'py-2.5 px-2 rounded-xl bg-midnight hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition';
+      } else {
+        generateLiveSignal(true);
+        autoScanTimer = setInterval(function () {
+          generateLiveSignal(true);
+        }, 12000);
+        btn.textContent = 'Auto: ON';
+        btn.className = 'py-2.5 px-2 rounded-xl bg-emerald-600/20 border border-emerald-500/50 text-emerald-300 text-xs font-bold transition';
+      }
+    }
+
+    function tickMarketAndClock() {
+      const now = new Date();
+      const clockEl = document.getElementById('sf-live-clock');
+      if (clockEl) clockEl.textContent = now.toTimeString().slice(0, 8);
+
+      const periodSec = currentTf * 60;
+      const elapsedInPeriod = (now.getMinutes() * 60 + now.getSeconds()) % periodSec;
+      const remSec = periodSec - elapsedInPeriod;
+      const timerEl = document.getElementById('sf-candle-timer');
+      if (timerEl) timerEl.textContent = 'NEXT: ' + remSec + 's';
+
+      if (candles.length > 0) {
+        const last = candles[candles.length - 1];
+        const step = (Math.random() - 0.49) * (livePrice > 10 ? 0.12 : 0.0005);
+        livePrice = Math.max(0.0001, livePrice + step);
+        last.close = livePrice;
+        last.high = Math.max(last.high, livePrice);
+        last.low = Math.min(last.low, livePrice);
+
+        if (remSec === periodSec) {
+          candles.shift();
+          candles.push({ open: livePrice, high: livePrice, low: livePrice, close: livePrice });
+        }
+        updatePriceDisplays();
+        if (!document.getElementById('view-chart').classList.contains('hidden')) {
+          drawCandles();
+        }
+      }
+    }
+
+    function drawCandles() {
+      const canvas = document.getElementById('sf-candle-canvas');
+      if (!canvas || candles.length === 0) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const minVal = Math.min.apply(null, candles.map(c => c.low));
+      const maxVal = Math.max.apply(null, candles.map(c => c.high));
+      const range = Math.max(0.00001, maxVal - minVal);
+      const padY = 18;
+      const usableH = canvas.height - padY * 2;
+      const stepX = (canvas.width - 24) / candles.length;
+
+      candles.forEach(function (c, i) {
+        const x = 12 + i * stepX;
+        const yOpen = padY + (1 - (c.open - minVal) / range) * usableH;
+        const yClose = padY + (1 - (c.close - minVal) / range) * usableH;
+        const yHigh = padY + (1 - (c.high - minVal) / range) * usableH;
+        const yLow = padY + (1 - (c.low - minVal) / range) * usableH;
+        const bullish = c.close >= c.open;
+        const color = bullish ? '#00e676' : '#ff2e63';
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x + stepX * 0.35, yHigh);
+        ctx.lineTo(x + stepX * 0.35, yLow);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        const top = Math.min(yOpen, yClose);
+        const h = Math.max(3, Math.abs(yClose - yOpen));
+        ctx.fillRect(x + stepX * 0.12, top, stepX * 0.46, h);
+      });
+    }
+
+    function renderMtgTable() {
+      const tbody = document.getElementById('sf-mtg-tbody');
+      if (!tbody) return;
+      const base = parseFloat(document.getElementById('sf-stake')?.value) || 10;
+      const payoutRatio = Math.max(0.1, (parseFloat(document.getElementById('sf-payout')?.value) || 85) / 100);
+      let cumLoss = 0;
+      let html = '';
+
+      for (let step = 1; step <= 5; step++) {
+        const amount = step === 1 ? base : (cumLoss + base) / payoutRatio;
+        const totalRisk = cumLoss + amount;
+        html +=
+          '<tr>' +
+            '<td class="py-2 text-slate-200 font-sans font-semibold">' + (step === 1 ? 'Base' : 'MTG ' + (step - 1)) + '</td>' +
+            '<td class="py-2 text-cyan-300 font-bold">$' + amount.toFixed(2) + '</td>' +
+            '<td class="py-2 text-amber-300">$' + totalRisk.toFixed(2) + '</td>' +
+          '</tr>';
+        cumLoss += amount;
+      }
+      tbody.innerHTML = html;
+    }
+
+    (function () {
+      const STORAGE_KEY = 'smartflow_demo_tracker_v1';
+
+      function getDefaultState() {
+        return { wins: 0, losses: 0, pnl: 0 };
+      }
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return {
+            wins: Number(saved?.wins) || 0,
+            losses: Number(saved?.losses) || 0,
+            pnl: Number(saved?.pnl) || 0
+          };
+        } catch {
+          return getDefaultState();
+        }
+      }
+
+      function saveState(state) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function render() {
+        const state = loadState();
+        const total = state.wins + state.losses;
+        const rate = total > 0 ? ((state.wins / total) * 100).toFixed(1) : '0.0';
+
+        document.getElementById('sf-wins').textContent = state.wins;
+        document.getElementById('sf-losses').textContent = state.losses;
+        document.getElementById('sf-winrate').textContent = rate + '%';
+
+        const pnlEl = document.getElementById('sf-pnl');
+        const sign = state.pnl > 0 ? '+' : state.pnl < 0 ? '-' : '';
+        pnlEl.textContent = sign + '$' + Math.abs(state.pnl).toFixed(2);
+        pnlEl.style.color = state.pnl > 0 ? '#4ade80' : state.pnl < 0 ? '#f87171' : '#e5e7eb';
+      }
+
+      window.sfRecordTrade = function (isWin) {
+        const stake = parseFloat(document.getElementById('sf-stake').value);
+        const payout = parseFloat(document.getElementById('sf-payout').value);
+
+        if (isNaN(stake) || stake <= 0) {
+          alert('সঠিক Stake ($) পরিমাণ দিন।');
+          return;
+        }
+
+        const state = loadState();
+        if (isWin) {
+          const validPayout = isNaN(payout) || payout <= 0 ? 0 : payout;
+          const profit = stake * (validPayout / 100);
+          state.wins += 1;
+          state.pnl += profit;
+        } else {
+          state.losses += 1;
+          state.pnl -= stake;
+        }
+
+        saveState(state);
+        render();
       };
-      window.sfReset = function () {
-        save({ w: 0, l: 0, p: 0 });
-        draw();
+
+      window.sfResetStats = function () {
+        saveState(getDefaultState());
+        render();
       };
-      draw();
+
+      render();
     })();
+
+    seedCandles();
+    updateMetaLabel();
+    renderMtgTable();
+    tickMarketAndClock();
+    setInterval(tickMarketAndClock, 1000);
   </script>
 </body>
 </html>
