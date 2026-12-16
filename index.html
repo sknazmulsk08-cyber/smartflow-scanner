@@ -1,1249 +1,162 @@
 <!DOCTYPE html>
-<html lang="bn" class="dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SmartFlow AI Scanner — Trading Signal & Chart Analyzer</title>
+  <title>SmartFlow AI Scanner</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-          },
-          colors: {
-            midnight: '#0a0d18',
-            cardbg: '#111629',
-            cardborder: '#1e2642',
-            neoncyan: '#00f0ff',
-            neonpink: '#ff2e63',
-            neongreen: '#00e676',
-            neonpurple: '#8b5cf6'
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    body {
-      background-color: #0a0d18;
-      color: #f1f5f9;
-      font-family: 'Inter', 'Hind Siliguri', sans-serif;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* Custom subtle grid background */
-    .bg-cyber-grid {
-      background-image: 
-        radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.14), transparent 55%),
-        radial-gradient(circle at 85% 30%, rgba(255, 46, 99, 0.08), transparent 45%),
-        linear-gradient(to bottom, #0a0d18, #070912);
-    }
-
-    /* Glowing dial animations */
-    @keyframes pulse-red {
-      0%, 100% { box-shadow: 0 0 28px rgba(255, 46, 99, 0.35), inset 0 0 22px rgba(255, 46, 99, 0.25); }
-      50% { box-shadow: 0 0 46px rgba(255, 46, 99, 0.65), inset 0 0 32px rgba(255, 46, 99, 0.4); }
-    }
-    @keyframes pulse-green {
-      0%, 100% { box-shadow: 0 0 28px rgba(0, 230, 118, 0.35), inset 0 0 22px rgba(0, 230, 118, 0.25); }
-      50% { box-shadow: 0 0 46px rgba(0, 230, 118, 0.65), inset 0 0 32px rgba(0, 230, 118, 0.4); }
-    }
-    @keyframes pulse-cyan {
-      0%, 100% { box-shadow: 0 0 22px rgba(0, 240, 255, 0.2), inset 0 0 18px rgba(0, 240, 255, 0.15); }
-      50% { box-shadow: 0 0 36px rgba(0, 240, 255, 0.45), inset 0 0 26px rgba(0, 240, 255, 0.25); }
-    }
-
-    .glow-put {
-      animation: pulse-red 2.2s infinite ease-in-out;
-      border-color: #ff2e63;
-    }
-    .glow-call {
-      animation: pulse-green 2.2s infinite ease-in-out;
-      border-color: #00e676;
-    }
-    .glow-standby {
-      animation: pulse-cyan 2.8s infinite ease-in-out;
-      border-color: rgba(0, 240, 255, 0.45);
-    }
-
-    /* Laser scan animation on uploaded screenshot */
-    @keyframes laser-sweep {
-      0% { top: 4%; opacity: 0.9; }
-      50% { top: 92%; opacity: 1; }
-      100% { top: 4%; opacity: 0.9; }
-    }
-    .laser-line {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, #00f0ff, #ff2e63, #00f0ff, transparent);
-      box-shadow: 0 0 14px #00f0ff, 0 0 24px #ff2e63;
-      animation: laser-sweep 1.6s linear infinite;
-    }
-
-    /* Gradient CTA button matching reference */
-    .btn-gradient-signal {
-      background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 52%, #ec4899 100%);
-      box-shadow: 0 6px 24px rgba(139, 92, 246, 0.4);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-    }
-    .btn-gradient-signal:active {
-      transform: scale(0.98);
-    }
-
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: #0a0d18; }
-    ::-webkit-scrollbar-thumb { background: #263052; border-radius: 9999px; }
-  </style>
 </head>
-<body class="bg-cyber-grid min-h-screen flex flex-col items-center justify-start pb-10">
-
-  <!-- Main Mobile-First Container (adapts smoothly to Desktop) -->
-  <div class="w-full max-w-md md:max-w-2xl px-3 sm:px-5 pt-3 flex flex-col gap-3.5">
-
-    <!-- Top App Header -->
-    <header class="flex items-center justify-between bg-[#111629]/90 backdrop-blur-md border border-[#1e2642] rounded-2xl px-3.5 py-2.5 shadow-lg">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-pink-500 p-[1.5px] shadow-md">
-          <div class="w-full h-full bg-[#0d1224] rounded-[10px] flex items-center justify-center">
-            <!-- Custom SVG AI Brain/Wave Icon -->
-            <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 12h3l3-7 4 14 3-7h5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">SmartFlow <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">AI</span></h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">PRO</span>
-          </div>
-          <p class="text-[11px] text-slate-400 leading-none mt-0.5">Technical Chart & Signal Scanner</p>
-        </div>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4">
+  <div class="max-w-md mx-auto space-y-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+      <div>
+        <div class="font-extrabold text-lg text-white">SmartFlow AI Scanner</div>
+        <div class="text-xs text-emerald-400">Demo Practice &amp; Tracker</div>
       </div>
-
-      <!-- Live Clock & Status -->
-      <div class="text-right">
-        <div id="live-clock" class="font-mono text-xs sm:text-sm font-bold text-cyan-300 tracking-wider">00:00:00</div>
-        <div class="flex items-center justify-end gap-1 mt-0.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-          <span class="text-[10px] text-slate-400 font-medium">UTC+6 / LIVE</span>
-        </div>
-      </div>
-    </header>
-
-    <!-- Navigation Tab Switcher -->
-    <nav class="grid grid-cols-3 gap-1.5 bg-[#111629] p-1.5 rounded-2xl border border-[#1e2642]">
-      <button onclick="switchTab('scanner')" id="tab-btn-scanner" class="tab-btn active flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-indigo-600/80 to-purple-600/80 text-white shadow">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-        <span>সিগন্যাল স্ক্যানার</span>
-      </button>
-      <button onclick="switchTab('chart')" id="tab-btn-chart" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
-        <span>চার্ট ও ট্রেড</span>
-      </button>
-      <button onclick="switchTab('mtg')" id="tab-btn-mtg" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-        <span>MTG ম্যানেজার</span>
-      </button>
-    </nav>
-
-    <!-- Toast Notification Banner (Replaces alert) -->
-    <div id="toast-box" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm bg-[#161d35] border border-cyan-500/40 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3 transition-all">
-      <div class="flex items-center gap-2.5">
-        <span id="toast-icon" class="text-cyan-400 text-lg">⚡</span>
-        <p id="toast-msg" class="text-xs sm:text-sm font-medium text-slate-100">Notification</p>
-      </div>
-      <button onclick="hideToast()" class="text-slate-400 hover:text-white text-xs font-bold px-2 py-1">✕</button>
+      <div id="sf-clock" class="font-mono text-sm font-bold text-cyan-400">00:00:00</div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 1: SIGNAL SCANNER (MATCHING BRAIN SMARTFLOW SCREENSHOT)           -->
-    <!-- ===================================================================== -->
-    <section id="view-scanner" class="flex flex-col gap-3.5">
-
-      <!-- Main Signal Card Container -->
-      <div class="bg-[#111629]/95 border border-[#1e2642] rounded-3xl p-4 sm:p-5 shadow-2xl relative overflow-hidden">
-        
-        <!-- Top Pair & Timeframe Selector Row -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1e2642]">
-          <div class="flex items-center gap-2.5">
-            <!-- Currency Flags Badge -->
-            <div id="pair-flags" class="flex -space-x-1.5 shrink-0">
-              <span class="w-7 h-7 rounded-full bg-blue-900 border border-slate-700 flex items-center justify-center text-xs shadow">🇺🇸</span>
-              <span class="w-7 h-7 rounded-full bg-emerald-900 border border-slate-700 flex items-center justify-center text-xs shadow">🇵🇰</span>
-            </div>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <select id="pair-select" onchange="onPairChange()" class="bg-transparent text-white font-extrabold text-sm sm:text-base focus:outline-none cursor-pointer pr-1">
-                  <option value="USD/PKR (OTC)" data-flags="🇺🇸,🇵🇰" class="bg-[#111629]">USD/PKR (OTC)</option>
-                  <option value="USD/BRL (OTC)" data-flags="🇺🇸,🇧🇷" class="bg-[#111629]">USD/BRL (OTC)</option>
-                  <option value="EUR/USD" data-flags="🇪🇺,🇺🇸" class="bg-[#111629]">EUR/USD</option>
-                  <option value="GBP/USD" data-flags="🇬🇧,🇺🇸" class="bg-[#111629]">GBP/USD</option>
-                  <option value="USD/JPY" data-flags="🇺🇸,🇯🇵" class="bg-[#111629]">USD/JPY</option>
-                  <option value="AUD/CAD (OTC)" data-flags="🇦🇺,🇨🇦" class="bg-[#111629]">AUD/CAD (OTC)</option>
-                  <option value="USD/INR (OTC)" data-flags="🇺🇸,🇮🇳" class="bg-[#111629]">USD/INR (OTC)</option>
-                </select>
-                <span id="market-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">OTC</span>
-              </div>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                <span class="text-[11px] text-slate-400">Quotex / Pocket Broker Ready</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Timeframe + Copy Button -->
-          <div class="flex items-center gap-2">
-            <select id="timeframe-select" onchange="updateTimelineTimes()" class="bg-[#18203b] text-slate-200 text-xs font-bold px-2.5 py-2 rounded-xl border border-[#28335c] focus:outline-none cursor-pointer">
-              <option value="1">1 min</option>
-              <option value="2">2 min</option>
-              <option value="5">5 min</option>
-            </select>
-            <button onclick="copySignalText()" title="Copy Signal" class="p-2 rounded-xl bg-[#18203b] hover:bg-[#222d52] border border-[#28335c] text-slate-300 hover:text-white transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Chart Screenshot Upload & Pixel Scanner Bar -->
-        <div class="mt-3 bg-[#0c1020] border border-dashed border-[#2a3663] rounded-2xl p-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-cyan-400 text-base">📷</span>
-              <div>
-                <p class="text-xs font-bold text-slate-200">চার্ট স্ক্রিনশট স্ক্যানার (Chart Image AI)</p>
-                <p class="text-[10px] text-slate-400">ব্রোকারের চার্ট স্ক্রিনশট আপলোড বা পেস্ট (Ctrl+V) করুন</p>
-              </div>
-            </div>
-            <label for="chart-upload" class="cursor-pointer bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 text-xs font-bold px-3 py-1.5 rounded-xl transition shrink-0">
-              + ছবি দিন
-            </label>
-            <input id="chart-upload" type="file" accept="image/*" class="hidden" onchange="handleChartImageUpload(event)" />
-          </div>
-
-          <!-- Uploaded Chart Preview + Laser Scan Overlay -->
-          <div id="screenshot-preview-box" class="hidden mt-2.5 relative rounded-xl overflow-hidden border border-cyan-500/30 bg-black/60 max-h-40 flex items-center justify-center">
-            <img id="screenshot-img" src="" alt="Uploaded Chart" class="w-full h-36 object-cover opacity-85" />
-            <div id="scan-laser" class="laser-line hidden"></div>
-            <div id="scan-badge" class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-md text-[10px] font-mono text-cyan-300 px-2.5 py-1 rounded-lg border border-cyan-500/30">
-              Candle Pixels Analyzed
-            </div>
-          </div>
-          <canvas id="analysis-canvas" class="hidden"></canvas>
-        </div>
-
-        <!-- Central Circular Radial Gauge (CALL / PUT Dial) -->
-        <div class="my-5 flex flex-col items-center justify-center relative">
-          <!-- Outer Tick Ring SVG -->
-          <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
-            <svg id="dial-ticks-svg" class="absolute inset-0 w-full h-full" viewBox="0 0 240 240">
-              <!-- Ticks generated by JS for crisp alignment -->
-            </svg>
-
-            <!-- Inner Glowing Circle -->
-            <div id="signal-dial-circle" class="w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-gradient-to-b from-[#161c36] to-[#0b0f1f] border-2 glow-standby flex flex-col items-center justify-center text-center p-3 transition-all duration-300 z-10">
-              <!-- Direction Arrow Circle -->
-              <div id="signal-arrow-badge" class="w-9 h-9 rounded-full bg-cyan-500/20 text-cyan-300 flex items-center justify-center mb-1.5 transition-all">
-                <svg id="signal-arrow-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                </svg>
-              </div>
-
-              <!-- Main Signal Text (CALL / PUT / READY) -->
-              <div id="signal-main-text" class="text-3xl sm:text-4xl font-black tracking-wider text-cyan-300 leading-none">
-                READY
-              </div>
-
-              <!-- Status / Countdown Pill -->
-              <div id="signal-status-pill" class="mt-2 px-3 py-0.5 rounded-full bg-[#1a223f] border border-slate-700/80 text-[11px] font-mono text-slate-300">
-                standby
-              </div>
-            </div>
-          </div>
-
-          <!-- Confidence & Candle Pressure Mini Strip -->
-          <div class="flex items-center gap-3 mt-1 text-xs">
-            <span class="px-2.5 py-1 rounded-lg bg-[#161d36] border border-[#242e52] text-slate-300">
-              Accuracy Score: <strong id="signal-confidence" class="text-cyan-400">--%</strong>
-            </span>
-            <span class="px-2.5 py-1 rounded-lg bg-[#161d36] border border-[#242e52] text-slate-300">
-              Pressure: <strong id="signal-pressure" class="text-purple-400">Neutral</strong>
-            </span>
-          </div>
-        </div>
-
-        <!-- Entry / Expiry / MTG 2x Timeline Card (Matching Screenshot 1) -->
-        <div class="bg-[#0c1020] border border-[#1e2642] rounded-2xl p-3.5 mb-3">
-          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400 mb-2">
-            <span>Entry</span>
-            <span>Expiry</span>
-            <span>MTG 2x</span>
-          </div>
-
-          <!-- Progress Track with Glowing Nodes -->
-          <div class="relative flex items-center justify-between my-1.5">
-            <!-- Left Solid Colored Segment -->
-            <div id="timeline-active-bar" class="absolute left-0 w-1/2 h-1 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full"></div>
-            <!-- Right Dashed Segment -->
-            <div class="absolute right-0 w-1/2 h-0.5 border-t-2 border-dashed border-slate-600"></div>
-
-            <!-- Node 1: Entry -->
-            <span id="node-entry" class="relative z-10 w-3.5 h-3.5 rounded-full bg-cyan-400 ring-4 ring-cyan-400/20"></span>
-
-            <!-- Timeframe Center Pill -->
-            <span id="timeline-tf-pill" class="relative z-10 px-2.5 py-0.5 rounded-full bg-[#1a223f] border border-cyan-500/40 text-[11px] font-bold text-white shadow">
-              1 min
-            </span>
-
-            <!-- Node 2: Expiry -->
-            <span id="node-expiry" class="relative z-10 w-3.5 h-3.5 rounded-full bg-purple-400 ring-4 ring-purple-400/20"></span>
-
-            <!-- Node 3: MTG 2x -->
-            <span class="relative z-10 w-3.5 h-3.5 rounded-full border-2 border-dashed border-slate-400 bg-[#0c1020]"></span>
-          </div>
-
-          <!-- Exact Clock Times Row -->
-          <div class="flex items-center justify-between font-mono text-sm sm:text-base font-extrabold text-white mt-2">
-            <span id="time-entry">19:54</span>
-            <span id="time-expiry">19:55</span>
-            <span id="time-mtg" class="text-slate-300">19:56</span>
-          </div>
-        </div>
-
-        <!-- Brain SmartFlow Analysis Insight Box -->
-        <div class="bg-[#0c1020] border border-[#1e2642] rounded-2xl p-3.5">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="flex items-center gap-2">
-              <svg class="w-5 h-5 text-pink-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M2 12c2.5-4 5.5-4 8 0s5.5 4 8 0 4-4 4-4" stroke-linecap="round"/>
-              </svg>
-              <span class="text-xs sm:text-sm font-bold text-white">SmartFlow Analysis</span>
-            </div>
-            <span id="analysis-source-tag" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">
-              AI Technical Engine
-            </span>
-          </div>
-          <p id="smartflow-desc" class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
-            চার্ট স্ক্রিনশট আপলোড করুন অথবা নিচের <strong class="text-cyan-300">"নতুন সিগন্যাল স্ক্যান করুন"</strong> বাটনে চাপ দিন। AI ক্যান্ডেল মোমেন্টাম ও সাপোর্ট-রেজিস্ট্যান্স যাচাই করে পরবর্তী ক্যান্ডেলের ডিরেকশন দেখাবে।
-          </p>
-        </div>
-
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <select id="sf-pair" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white">
+          <option value="EUR/USD (OTC)">EUR/USD (OTC)</option>
+          <option value="USD/PKR (OTC)">USD/PKR (OTC)</option>
+          <option value="CAD/CHF (OTC)">CAD/CHF (OTC)</option>
+          <option value="USD/BRL (OTC)">USD/BRL (OTC)</option>
+        </select>
+        <select id="sf-tf" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
+          <option value="1 min">1 min</option>
+          <option value="2 min">2 min</option>
+          <option value="5 min">5 min</option>
+        </select>
       </div>
 
-      <!-- Bottom Primary Gradient CTA Button (Matching Screenshot 1) -->
-      <button onclick="runLiveSignalScan()" id="btn-scan-signal" class="btn-gradient-signal w-full py-3.5 px-5 rounded-2xl text-white font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 tracking-wide cursor-pointer">
-        <svg id="scan-btn-spinner" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-        </svg>
-        <span>নতুন সিগন্যাল স্ক্যান করুন (Scan New Signal)</span>
-      </button>
-
-      <!-- Recent Signal History Strip -->
-      <div class="bg-[#111629]/80 border border-[#1e2642] rounded-2xl p-3">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold text-slate-300">সাম্প্রতিক স্ক্যান লগ (Recent Signals)</span>
-          <button onclick="clearHistory()" class="text-[11px] text-slate-400 hover:text-pink-400">Clear</button>
-        </div>
-        <div id="signal-history-list" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto text-xs">
-          <div class="text-slate-500 text-center py-2 text-[11px]">এখনো কোনো সিগন্যাল স্ক্যান করা হয়নি</div>
+      <div class="py-3 flex justify-center">
+        <div id="sf-dial" class="w-36 h-36 rounded-full border-2 border-cyan-400/60 bg-slate-950 flex flex-col items-center justify-center text-center">
+          <div id="sf-sig" class="text-xl font-black text-cyan-400">READY</div>
+          <div id="sf-sub" class="text-xs text-slate-400 mt-1">demo note</div>
         </div>
       </div>
 
-    </section>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="sfSetNote('CALL')" class="py-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">ডেমো CALL</button>
+        <button type="button" onclick="sfSetNote('PUT')" class="py-2.5 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-300 text-xs font-bold">ডেমো PUT</button>
+      </div>
+    </div>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 2: CHART & PRACTICE TRADE SIMULATOR (MATCHING SCREENSHOT 2)       -->
-    <!-- ===================================================================== -->
-    <section id="view-chart" class="hidden flex-col gap-3.5">
-      
-      <!-- Top Broker-Style Balance & Pair Bar -->
-      <div class="bg-[#111629] border border-[#1e2642] rounded-2xl p-3 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold border border-emerald-500/30">DEMO LIVE</span>
-          <div>
-            <div class="text-[10px] text-slate-400">Practice Balance</div>
-            <div id="demo-balance" class="font-mono text-sm sm:text-base font-extrabold text-white">$1,000.00</div>
-          </div>
+    <div id="sf-tracker" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">ডেমো রেজাল্ট ও ডলার হিসাব</h2>
+        <button type="button" onclick="sfReset()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg">Reset</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Stake ($)</label>
+          <input id="sf-stake" type="number" step="0.1" min="0.1" value="10" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="resetDemoBalance()" class="text-[11px] bg-[#1a223f] hover:bg-[#243056] text-slate-300 px-2.5 py-1.5 rounded-xl border border-[#2c3966]">
-            Reset $1,000
-          </button>
-          <button onclick="switchTab('scanner')" class="text-[11px] bg-purple-600/30 text-purple-300 border border-purple-500/40 px-2.5 py-1.5 rounded-xl font-bold">
-            Signal: <span id="mini-signal-badge">READY</span>
-          </button>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Payout (%)</label>
+          <input id="sf-payout" type="number" step="1" min="1" max="500" value="85" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
         </div>
       </div>
 
-      <!-- Interactive HTML5 Candlestick Chart Box -->
-      <div class="bg-[#0c1020] border border-[#1e2642] rounded-3xl p-3 relative overflow-hidden shadow-xl">
-        <div class="flex items-center justify-between mb-2 px-1">
-          <div class="flex items-center gap-2">
-            <span id="chart-pair-title" class="text-xs sm:text-sm font-extrabold text-white">USD/PKR (OTC)</span>
-            <span class="text-xs font-bold text-amber-400">92%</span>
-          </div>
-          <div class="flex items-center gap-2 text-[11px] font-mono">
-            <span class="text-slate-400">Price:</span>
-            <span id="chart-live-price" class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">289.619</span>
-          </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="sfAdd(true)" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">+ Win</button>
+        <button type="button" onclick="sfAdd(false)" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">- Loss</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 bg-slate-950 border border-slate-800 rounded-xl p-3">
+        <div>
+          <div class="text-xs text-slate-400">মোট Win</div>
+          <div id="sf-w" class="text-lg font-bold text-emerald-400">0</div>
         </div>
-
-        <!-- Responsive Canvas Container -->
-        <div id="chart-container" class="w-full h-64 sm:h-72 relative rounded-2xl overflow-hidden bg-[#080b16] border border-[#19203b]">
-          <canvas id="candle-canvas" class="w-full h-full block"></canvas>
-
-          <!-- Floating P/L Result Popup (Matching Screenshot 2 "+231.11 $") -->
-          <div id="trade-result-popup" class="hidden absolute top-4 left-4 bg-emerald-500 text-slate-950 px-3.5 py-2 rounded-xl shadow-2xl border border-emerald-300 transition-all">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">RESULT (P/L)</div>
-            <div id="trade-result-amount" class="font-mono text-base sm:text-lg font-black">+$19.20 $</div>
-          </div>
-
-          <!-- Active Trade Countdown Overlay -->
-          <div id="active-trade-banner" class="hidden absolute top-4 right-4 bg-[#141b33]/90 backdrop-blur-md border border-cyan-500/40 px-3 py-1.5 rounded-xl text-xs">
-            <div class="text-[10px] text-slate-400">Active Trade (<span id="active-trade-dir" class="font-bold">BUY</span>)</div>
-            <div class="font-mono font-bold text-cyan-300">Expiry: <span id="active-trade-timer">15s</span></div>
-          </div>
+        <div>
+          <div class="text-xs text-slate-400">মোট Loss</div>
+          <div id="sf-l" class="text-lg font-bold text-rose-400">0</div>
         </div>
-
-        <!-- Bottom Broker Trade Controls (Matching Screenshot 2) -->
-        <div class="mt-3 grid grid-cols-2 gap-2.5">
-          <!-- Expiry Duration Box -->
-          <div class="bg-[#111629] border border-[#1e2642] rounded-2xl p-2.5">
-            <div class="text-[10px] text-slate-400 mb-1">Trade Duration (Demo)</div>
-            <select id="sim-duration" class="w-full bg-transparent text-white font-mono text-sm font-bold focus:outline-none">
-              <option value="10" class="bg-[#111629]">00:10 (Fast Sim)</option>
-              <option value="30" class="bg-[#111629]">00:30 (30 Sec)</option>
-              <option value="60" class="bg-[#111629]">01:00 (1 Min)</option>
-            </select>
-          </div>
-
-          <!-- Investment Amount Box -->
-          <div class="bg-[#111629] border border-[#1e2642] rounded-2xl p-2.5 flex items-center justify-between">
-            <div>
-              <div class="text-[10px] text-slate-400 mb-0.5">Investment</div>
-              <div class="font-mono text-sm font-extrabold text-white">$ <span id="trade-stake">10</span></div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="adjustStake(-5)" class="w-7 h-7 rounded-full bg-[#1c2544] hover:bg-[#27335c] text-white font-bold flex items-center justify-center">-</button>
-              <button onclick="adjustStake(5)" class="w-7 h-7 rounded-full bg-[#1c2544] hover:bg-[#27335c] text-white font-bold flex items-center justify-center">+</button>
-            </div>
-          </div>
+        <div>
+          <div class="text-xs text-slate-400">Win Rate</div>
+          <div id="sf-r" class="text-lg font-bold text-sky-400">0.0%</div>
         </div>
-
-        <!-- Payout Line -->
-        <div class="flex items-center justify-between text-xs px-1 my-2.5">
-          <span class="text-slate-400">Payout (92%):</span>
-          <span id="potential-payout" class="font-mono font-extrabold text-emerald-400">$19.20</span>
-        </div>
-
-        <!-- Large Buy / Sell Action Buttons -->
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="placeSimTrade('BUY')" class="py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-98 text-slate-950 font-black text-sm sm:text-base flex items-center justify-between shadow-lg shadow-emerald-500/25 transition cursor-pointer">
-            <span>Buy / CALL</span>
-            <span class="w-6 h-6 rounded-full bg-black/15 flex items-center justify-center text-sm">↑</span>
-          </button>
-          <button onclick="placeSimTrade('SELL')" class="py-3.5 px-4 rounded-2xl bg-rose-500 hover:bg-rose-400 active:scale-98 text-white font-black text-sm sm:text-base flex items-center justify-between shadow-lg shadow-rose-500/25 transition cursor-pointer">
-            <span>Sell / PUT</span>
-            <span class="w-6 h-6 rounded-full bg-black/20 flex items-center justify-center text-sm">↓</span>
-          </button>
+        <div>
+          <div class="text-xs text-slate-400">মোট ডলার (Net P&amp;L)</div>
+          <div id="sf-p" class="text-lg font-bold text-slate-100">$0.00</div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 3: MTG & MONEY MANAGEMENT CALCULATOR                            -->
-    <!-- ===================================================================== -->
-    <section id="view-mtg" class="hidden flex-col gap-3.5">
-      <div class="bg-[#111629] border border-[#1e2642] rounded-3xl p-4 sm:p-5 shadow-xl">
-        <h2 class="text-base font-extrabold text-white mb-1">MTG ও রিস্ক ম্যানেজমেন্ট ক্যালকুলেটর</h2>
-        <p class="text-xs text-slate-400 mb-4">১ম ট্রেড লস হলে পরবর্তী ধাপে (MTG 1, MTG 2) কত ডলার ইনভেস্ট করলে আগের লস রিকভার হয়ে প্রফিট থাকবে তা হিসাব করুন।</p>
-
-        <div class="grid grid-cols-3 gap-2.5 mb-4">
-          <div class="bg-[#0c1020] border border-[#1e2642] rounded-2xl p-2.5">
-            <label class="block text-[10px] text-slate-400 mb-1">Total Balance ($)</label>
-            <input id="mtg-balance" type="number" value="100" min="1" oninput="calculateMTG()" class="w-full bg-transparent text-white font-mono font-bold text-sm focus:outline-none" />
-          </div>
-          <div class="bg-[#0c1020] border border-[#1e2642] rounded-2xl p-2.5">
-            <label class="block text-[10px] text-slate-400 mb-1">Base Trade ($)</label>
-            <input id="mtg-base" type="number" value="2" min="1" oninput="calculateMTG()" class="w-full bg-transparent text-cyan-300 font-mono font-bold text-sm focus:outline-none" />
-          </div>
-          <div class="bg-[#0c1020] border border-[#1e2642] rounded-2xl p-2.5">
-            <label class="block text-[10px] text-slate-400 mb-1">Broker Payout (%)</label>
-            <input id="mtg-payout" type="number" value="92" min="50" max="100" oninput="calculateMTG()" class="w-full bg-transparent text-emerald-400 font-mono font-bold text-sm focus:outline-none" />
-          </div>
-        </div>
-
-        <!-- MTG Table -->
-        <div class="overflow-x-auto rounded-2xl border border-[#1e2642]">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-[#161d36] text-slate-300 border-b border-[#253057]">
-                <th class="py-2.5 px-3">Step</th>
-                <th class="py-2.5 px-3">Trade Amount</th>
-                <th class="py-2.5 px-3">Total Risk</th>
-                <th class="py-2.5 px-3">Net Profit</th>
-              </tr>
-            </thead>
-            <tbody id="mtg-table-body" class="divide-y divide-[#1e2642] bg-[#0c1020] font-mono">
-              <!-- Populated by JS -->
-            </tbody>
-          </table>
-        </div>
-
-        <div id="mtg-warning-box" class="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed">
-          ⚠️ <strong>রিস্ক টিপস:</strong> প্রতি ট্রেডে মোট ব্যালেন্সের ১%–২% এর বেশি রিস্ক নেবেন না এবং সর্বোচ্চ ১টি বা ২টি MTG স্টেপের পর মার্কেট খারাপ থাকলে ট্রেড বিরতি দিন।
-        </div>
-      </div>
-    </section>
-
-    <!-- Educational / Risk Notice Footer -->
-    <footer class="text-center px-3 pt-1">
-      <p class="text-[10px] sm:text-[11px] text-slate-500 leading-relaxed">
-        <strong>SmartFlow AI Technical Assistant:</strong> চার্ট প্যাটার্ন ও ক্যান্ডেল মোমেন্টাম বিশ্লেষণের সহায়ক টুল। OTC ও বাইনারি মার্কেটে ঝুঁকি থাকে—সর্বদা সঠিক মানি ম্যানেজমেন্ট অনুসরণ করুন।
-      </p>
-    </footer>
-
+    <p class="text-[11px] text-slate-400 text-center">
+      কেবল ডেমো অনুশীলনের হিসাব রাখার জন্য। বাস্তব ট্রেডিংয়ে ঝুঁকি থাকে।
+    </p>
   </div>
 
   <script>
-    // =========================================================================
-    // STATE & INITIALIZATION
-    // =========================================================================
-    const state = {
-      currentPair: 'USD/PKR (OTC)',
-      timeframeMin: 1,
-      lastSignal: null, // 'CALL' or 'PUT'
-      entryTimeStr: '',
-      expiryTimeStr: '',
-      mtgTimeStr: '',
-      confidence: 0,
-      hasUploadedImage: false,
-      imageBias: null, // { direction: 'CALL'|'PUT', confidence: number, reason: string }
-      demoBalance: 1000.00,
-      stake: 10,
-      payoutRate: 0.92,
-      candles: [],
-      currentPrice: 289.619,
-      activeTrade: null,
-      history: []
-    };
-
-    // Build Circular Radial Ticks on Dial SVG
-    function buildDialTicks() {
-      const svg = document.getElementById('dial-ticks-svg');
-      const totalTicks = 60;
-      const cx = 120, cy = 120;
-      let html = '';
-
-      for (let i = 0; i < totalTicks; i++) {
-        const angle = (i * 360) / totalTicks;
-        const isMajor = i % 5 === 0;
-        const r1 = isMajor ? 98 : 102;
-        const r2 = 112;
-        const rad = (angle - 90) * (Math.PI / 180);
-        const x1 = cx + r1 * Math.cos(rad);
-        const y1 = cy + r1 * Math.sin(rad);
-        const x2 = cx + r2 * Math.cos(rad);
-        const y2 = cy + r2 * Math.sin(rad);
-
-        html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" 
-          class="dial-tick transition-colors duration-300" 
-          stroke="rgba(148, 163, 184, 0.35)" 
-          stroke-width="${isMajor ? '2.2' : '1.4'}" 
-          stroke-linecap="round" />`;
-      }
-      // Top glowing marker dot
-      html += `<circle id="dial-top-dot" cx="120" cy="18" r="4.5" fill="#00f0ff" stroke="#ffffff" stroke-width="1.5" />`;
-      svg.innerHTML = html;
-    }
-
-    // Live Digital Clock & Signal Countdown
-    function updateClockAndTimers() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const ss = String(now.getSeconds()).padStart(2, '0');
-      document.getElementById('live-clock').textContent = `${hh}:${mm}:${ss}`;
-
-      // Update signal countdown pill if active
-      if (state.lastSignal) {
-        const secLeft = 60 - now.getSeconds();
-        const pill = document.getElementById('signal-status-pill');
-        pill.textContent = secLeft > 45 ? `Entry Open (${secLeft}s)` : `Active (${secLeft}s)`;
-      }
-    }
-
-    // Format HH:MM adding minutes
-    function formatFutureMinute(dateObj, addMinutes) {
-      const d = new Date(dateObj.getTime() + addMinutes * 60000);
-      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    }
-
-    function updateTimelineTimes() {
-      const tf = parseInt(document.getElementById('timeframe-select').value, 10) || 1;
-      state.timeframeMin = tf;
-      document.getElementById('timeline-tf-pill').textContent = `${tf} min`;
-
-      const now = new Date();
-      // Next candle open is +1 min from current minute
-      const entryStr = formatFutureMinute(now, 1);
-      const expiryStr = formatFutureMinute(now, 1 + tf);
-      const mtgStr = formatFutureMinute(now, 1 + tf * 2);
-
-      state.entryTimeStr = entryStr;
-      state.expiryTimeStr = expiryStr;
-      state.mtgTimeStr = mtgStr;
-
-      document.getElementById('time-entry').textContent = entryStr;
-      document.getElementById('time-expiry').textContent = expiryStr;
-      document.getElementById('time-mtg').textContent = mtgStr;
-    }
-
-    // Pair selection change
-    function onPairChange() {
-      const sel = document.getElementById('pair-select');
-      state.currentPair = sel.value;
-      const opt = sel.options[sel.selectedIndex];
-      const flags = (opt.getAttribute('data-flags') || '💱,📈').split(',');
-
-      document.getElementById('pair-flags').innerHTML = `
-        <span class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs shadow">${flags[0]}</span>
-        <span class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs shadow">${flags[1]}</span>
-      `;
-      const isOTC = state.currentPair.includes('OTC');
-      const badge = document.getElementById('market-badge');
-      badge.textContent = isOTC ? 'OTC' : 'REAL';
-      badge.className = isOTC
-        ? 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
-        : 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-
-      document.getElementById('chart-pair-title').textContent = state.currentPair;
-      initCandles();
-    }
-
-    // =========================================================================
-    // SCREENSHOT UPLOAD & REAL PIXEL CANDLE COLOR ANALYZER
-    // =========================================================================
-    function handleChartImageUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      processImageFile(file);
-    }
-
-    // Support pasting screenshot directly with Ctrl+V
-    window.addEventListener('paste', (e) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
-      for (const item of items) {
-        if (item.type.startsWith('image/')) {
-          const file = item.getAsFile();
-          if (file) processImageFile(file);
-        }
-      }
-    });
-
-    function processImageFile(file) {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = document.getElementById('screenshot-img');
-        const box = document.getElementById('screenshot-preview-box');
-        const laser = document.getElementById('scan-laser');
-
-        img.src = e.target.result;
-        box.classList.remove('hidden');
-        laser.classList.remove('hidden');
-        state.hasUploadedImage = true;
-
-        img.onload = function() {
-          analyzeChartPixels(img);
-          setTimeout(() => {
-            laser.classList.add('hidden');
-            runLiveSignalScan(true);
-          }, 1300);
-        };
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // Analyzes right-hand recent candles in uploaded chart screenshot
-    function analyzeChartPixels(img) {
-      try {
-        const canvas = document.getElementById('analysis-canvas');
-        const ctx = canvas.getContext('2d');
-        const w = 240;
-        const h = 160;
-        canvas.width = w;
-        canvas.height = h;
-        ctx.drawImage(img, 0, 0, w, h);
-
-        // Scan the right 45% of the chart (where latest candles appear) and middle 70% height
-        const startX = Math.floor(w * 0.45);
-        const endX = Math.floor(w * 0.92);
-        const startY = Math.floor(h * 0.12);
-        const endY = Math.floor(h * 0.82);
-
-        const imgData = ctx.getImageData(startX, startY, endX - startX, endY - startY).data;
-        let greenPixels = 0;
-        let redPixels = 0;
-        let recentRightGreen = 0;
-        let recentRightRed = 0;
-
-        const subWidth = endX - startX;
-
-        for (let i = 0; i < imgData.length; i += 4) {
-          const r = imgData[i];
-          const g = imgData[i + 1];
-          const b = imgData[i + 2];
-
-          const pixelIndex = i / 4;
-          const xPos = pixelIndex % subWidth;
-          const isVeryRecent = xPos > subWidth * 0.65;
-
-          // Detect bullish green candle colors
-          if (g > 115 && g > r * 1.25 && g > b * 1.15) {
-            greenPixels++;
-            if (isVeryRecent) recentRightGreen++;
-          }
-          // Detect bearish red/pink candle colors
-          else if (r > 125 && r > g * 1.3 && r > b * 1.2) {
-            redPixels++;
-            if (isVeryRecent) recentRightRed++;
-          }
-        }
-
-        const totalDetected = greenPixels + redPixels;
-        document.getElementById('scan-badge').textContent = `Green: ${greenPixels}px | Red: ${redPixels}px`;
-
-        if (totalDetected > 40) {
-          // Determine momentum & exhaustion reversal vs continuation
-          const greenRatio = greenPixels / totalDetected;
-          const recentBearish = recentRightRed > recentRightGreen * 1.15;
-          const recentBullish = recentRightGreen > recentRightRed * 1.15;
-
-          let direction = 'CALL';
-          let conf = 84;
-          let reason = '';
-
-          if (recentBearish && greenRatio < 0.55) {
-            direction = 'PUT';
-            conf = Math.min(96, Math.round(78 + (redPixels / totalDetected) * 20));
-            reason = `স্ক্রিনশটের ডানপাশের সাম্প্রতিক ক্যান্ডেলে শক্তিশালী Red/Bearish সেলিং প্রেশার (${redPixels}px) শনাক্ত হয়েছে। পরবর্তী ক্যান্ডেলে PUT এন্ট্রি সুবিধাজনক।`;
-          } else if (recentBullish && greenRatio >= 0.45) {
-            direction = 'CALL';
-            conf = Math.min(96, Math.round(78 + greenRatio * 20));
-            reason = `স্ক্রিনশটের সাম্প্রতিক ক্যান্ডেলে শক্তিশালী Green/Bullish বায়ার মোমেন্টাম (${greenPixels}px) পাওয়া গেছে। ট্রেন্ড অনুযায়ী CALL এন্ট্রি সংকেত।`;
-          } else if (greenRatio > 0.72) {
-            // Overbought exhaustion -> pullback PUT
-            direction = 'PUT';
-            conf = 86;
-            reason = `চার্টে অতিরিক্ত বুলিশ (Overbought) ক্যান্ডেল ক্লাস্টার শনাক্ত হয়েছে। রিজেকশন/পুলব্যাকের জন্য PUT সিগন্যাল।`;
-          } else {
-            direction = redPixels > greenPixels ? 'PUT' : 'CALL';
-            conf = 82;
-            reason = `স্ক্রিনশট ক্যান্ডেল ভলিউম ও রঙের ভারসাম্য বিশ্লেষণ করে ${direction} ডিরেকশন শনাক্ত করা হয়েছে।`;
-          }
-
-          state.imageBias = { direction, confidence: conf, reason };
-        } else {
-          state.imageBias = null;
-        }
-      } catch (err) {
-        state.imageBias = null;
-      }
-    }
-
-    // =========================================================================
-    // SIGNAL GENERATOR & UI UPDATER
-    // =========================================================================
-    function runLiveSignalScan(fromImage = false) {
-      const btn = document.getElementById('btn-scan-signal');
-      const spinner = document.getElementById('scan-btn-spinner');
-      spinner.classList.add('animate-spin');
-      btn.disabled = true;
-
-      // Put dial in scanning state
-      const mainText = document.getElementById('signal-main-text');
-      const statusPill = document.getElementById('signal-status-pill');
-      mainText.textContent = 'SCAN...';
-      mainText.className = 'text-2xl sm:text-3xl font-black tracking-wider text-cyan-300 animate-pulse';
-      statusPill.textContent = 'analyzing candles...';
-
-      setTimeout(() => {
-        spinner.classList.remove('animate-spin');
-        btn.disabled = false;
-        updateTimelineTimes();
-
-        let direction, confidence, pressureText, explanation, sourceTag;
-
-        if (fromImage && state.imageBias) {
-          direction = state.imageBias.direction;
-          confidence = state.imageBias.confidence;
-          explanation = state.imageBias.reason;
-          pressureText = direction === 'CALL' ? 'Bullish ↑' : 'Bearish ↓';
-          sourceTag = 'Screenshot Pixel AI';
-        } else {
-          // Technical indicator simulation based on simulated live candle trend + RSI
-          const recentCandles = state.candles.slice(-6);
-          let bullCount = 0;
-          recentCandles.forEach(c => { if (c.close >= c.open) bullCount++; });
-
-          // Trend / Reversal logic
-          if (bullCount >= 4) {
-            direction = Math.random() > 0.35 ? 'CALL' : 'PUT';
-          } else if (bullCount <= 2) {
-            direction = Math.random() > 0.35 ? 'PUT' : 'CALL';
-          } else {
-            direction = Math.random() >= 0.5 ? 'CALL' : 'PUT';
-          }
-
-          confidence = Math.floor(81 + Math.random() * 14); // 81% - 94%
-          pressureText = direction === 'CALL' ? 'Buyers High ↑' : 'Sellers High ↓';
-          sourceTag = 'SmartFlow Momentum';
-
-          if (direction === 'PUT') {
-            explanation = `Live pressure points down on ${state.currentPair}. Place a PUT at ${state.entryTimeStr} for ${state.timeframeMin} min expiry; লস হলে পরবর্তী ক্যান্ডেলে (${state.mtgTimeStr}) সর্বোচ্চ ১টি MTG স্টেপ ব্যবহার করুন।`;
-          } else {
-            explanation = `Strong upward momentum detected on ${state.currentPair}. Place a CALL at ${state.entryTimeStr} for ${state.timeframeMin} min expiry; লস হলে পরবর্তী ক্যান্ডেলে (${state.mtgTimeStr}) সর্বোচ্চ ১টি MTG স্টেপ ব্যবহার করুন।`;
-          }
-        }
-
-        state.lastSignal = direction;
-        state.confidence = confidence;
-
-        applySignalVisuals(direction, confidence, pressureText, explanation, sourceTag);
-        addSignalToHistory(state.currentPair, direction, state.entryTimeStr, confidence);
-        showToast(`${state.currentPair}: ${direction} সিগন্যাল তৈরি হয়েছে (${state.entryTimeStr})`, direction === 'CALL' ? '🟢' : '🔴');
-      }, 750);
-    }
-
-    function applySignalVisuals(direction, confidence, pressureText, explanation, sourceTag) {
-      const dialCircle = document.getElementById('signal-dial-circle');
-      const arrowBadge = document.getElementById('signal-arrow-badge');
-      const arrowIcon = document.getElementById('signal-arrow-icon');
-      const mainText = document.getElementById('signal-main-text');
-      const statusPill = document.getElementById('signal-status-pill');
-      const activeBar = document.getElementById('timeline-active-bar');
-      const nodeEntry = document.getElementById('node-entry');
-      const nodeExpiry = document.getElementById('node-expiry');
-      const topDot = document.getElementById('dial-top-dot');
-      const ticks = document.querySelectorAll('.dial-tick');
-
-      const isCall = direction === 'CALL';
-
-      // Dial Glow & Colors
-      dialCircle.classList.remove('glow-standby', 'glow-put', 'glow-call');
-      dialCircle.classList.add(isCall ? 'glow-call' : 'glow-put');
-
-      arrowBadge.className = isCall
-        ? 'w-10 h-10 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center mb-1.5 shadow-lg shadow-emerald-500/40'
-        : 'w-10 h-10 rounded-full bg-rose-500 text-white flex items-center justify-center mb-1.5 shadow-lg shadow-rose-500/40';
-
-      arrowIcon.innerHTML = isCall
-        ? '<path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"/>'
-        : '<path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0l6-6m-6 6l-6-6"/>';
-
-      mainText.textContent = direction;
-      mainText.className = isCall
-        ? 'text-3xl sm:text-4xl font-black tracking-wider text-emerald-400 leading-none'
-        : 'text-3xl sm:text-4xl font-black tracking-wider text-rose-500 leading-none';
-
-      statusPill.textContent = `Entry ${state.entryTimeStr}`;
-
-      // Ticks & Top Dot color
-      const strokeColor = isCall ? 'rgba(0, 230, 118, 0.75)' : 'rgba(255, 46, 99, 0.75)';
-      ticks.forEach(t => t.setAttribute('stroke', strokeColor));
-      if (topDot) topDot.setAttribute('fill', isCall ? '#00e676' : '#ff2e63');
-
-      // Timeline colors
-      activeBar.className = isCall
-        ? 'absolute left-0 w-1/2 h-1 bg-emerald-400 rounded-full'
-        : 'absolute left-0 w-1/2 h-1 bg-rose-500 rounded-full';
-      nodeEntry.className = isCall
-        ? 'relative z-10 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-4 ring-emerald-400/25'
-        : 'relative z-10 w-3.5 h-3.5 rounded-full bg-rose-500 ring-4 ring-rose-500/25';
-      nodeExpiry.className = isCall
-        ? 'relative z-10 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-4 ring-emerald-400/25'
-        : 'relative z-10 w-3.5 h-3.5 rounded-full bg-rose-500 ring-4 ring-rose-500/25';
-
-      // Confidence & Analysis Text
-      document.getElementById('signal-confidence').textContent = `${confidence}%`;
-      document.getElementById('signal-confidence').className = isCall ? 'text-emerald-400' : 'text-rose-400';
-      document.getElementById('signal-pressure').textContent = pressureText;
-      document.getElementById('smartflow-desc').textContent = explanation;
-      document.getElementById('analysis-source-tag').textContent = sourceTag;
-
-      // Sync mini badge on Chart tab
-      const miniBadge = document.getElementById('mini-signal-badge');
-      miniBadge.textContent = `${direction} @ ${state.entryTimeStr}`;
-      miniBadge.className = isCall ? 'text-emerald-400' : 'text-rose-400';
-    }
-
-    function addSignalToHistory(pair, dir, entry, conf) {
-      state.history.unshift({ pair, dir, entry, conf });
-      if (state.history.length > 8) state.history.pop();
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const container = document.getElementById('signal-history-list');
-      if (state.history.length === 0) {
-        container.innerHTML = '<div class="text-slate-500 text-center py-2 text-[11px]">এখনো কোনো সিগন্যাল স্ক্যান করা হয়নি</div>';
-        return;
-      }
-      container.innerHTML = state.history.map(item => `
-        <div class="flex items-center justify-between bg-[#0c1020] px-3 py-2 rounded-xl border border-[#1c2442]">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-white">${item.pair}</span>
-            <span class="font-mono text-slate-400">@ ${item.entry}</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400">${item.conf}%</span>
-            <span class="px-2 py-0.5 rounded font-extrabold text-[11px] ${item.dir === 'CALL' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">
-              ${item.dir}
-            </span>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function clearHistory() {
-      state.history = [];
-      renderHistory();
-    }
-
-    // Copy Signal using execCommand fallback for iFrame/WebView safety
-    function copySignalText() {
-      const dir = state.lastSignal || 'SCANNING';
-      const text = `⚡ SmartFlow AI Signal\nPair: ${state.currentPair}\nDirection: ${dir}\nEntry: ${state.entryTimeStr}\nExpiry: ${state.timeframeMin} min (${state.expiryTimeStr})\nMTG 1: ${state.mtgTimeStr}`;
-
-      const tempInput = document.createElement('textarea');
-      tempInput.value = text;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast('সিগন্যাল কপি করা হয়েছে! এখন টেলিগ্রাম বা নোটপ্যাডে পেস্ট করতে পারবেন।', '📋');
-      } catch (e) {
-        showToast('কপি করতে সমস্যা হয়েছে।', '⚠️');
-      }
-      document.body.removeChild(tempInput);
-    }
-
-    // =========================================================================
-    // TAB 2: LIVE CANDLESTICK CHART & PRACTICE TRADE SIMULATOR
-    // =========================================================================
-    function initCandles() {
-      state.candles = [];
-      let price = 289.580 + Math.random() * 0.06;
-      for (let i = 0; i < 28; i++) {
-        const open = price;
-        const delta = (Math.random() - 0.49) * 0.018;
-        const close = open + delta;
-        const high = Math.max(open, close) + Math.random() * 0.008;
-        const low = Math.min(open, close) - Math.random() * 0.008;
-        state.candles.push({ open, close, high, low });
-        price = close;
-      }
-      state.currentPrice = price;
-    }
-
-    function tickLiveMarket() {
-      if (state.candles.length === 0) initCandles();
-      const last = state.candles[state.candles.length - 1];
-      const move = (Math.random() - 0.495) * 0.006;
-      last.close += move;
-      if (last.close > last.high) last.high = last.close;
-      if (last.close < last.low) last.low = last.close;
-      state.currentPrice = last.close;
-
-      document.getElementById('chart-live-price').textContent = state.currentPrice.toFixed(3);
-
-      // Occasionally start a new candle
-      if (Math.random() < 0.14) {
-        const open = last.close;
-        state.candles.push({ open, close: open, high: open, low: open });
-        if (state.candles.length > 32) state.candles.shift();
-      }
-
-      // Check active demo trade countdown
-      if (state.activeTrade) {
-        state.activeTrade.secondsLeft -= 0.4;
-        if (state.activeTrade.secondsLeft <= 0) {
-          resolveSimTrade();
-        } else {
-          document.getElementById('active-trade-timer').textContent = `${Math.ceil(state.activeTrade.secondsLeft)}s`;
-        }
-      }
-
-      drawCandleChart();
-    }
-
-    function drawCandleChart() {
-      const canvas = document.getElementById('candle-canvas');
-      if (!canvas) return;
-      const rect = canvas.parentElement.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      canvas.width = rect.width * window.devicePixelRatio;
-      canvas.height = rect.height * window.devicePixelRatio;
-      const ctx = canvas.getContext('2d');
-      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-
-      const w = rect.width;
-      const h = rect.height;
-
-      // Clear background
-      ctx.fillStyle = '#080b16';
-      ctx.fillRect(0, 0, w, h);
-
-      // Subtle Grid Lines
-      ctx.strokeStyle = 'rgba(30, 38, 66, 0.55)';
-      ctx.lineWidth = 1;
-      for (let gx = 0; gx < w; gx += 55) {
-        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
-      }
-      for (let gy = 0; gy < h; gy += 45) {
-        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-      }
-
-      // Find min/max price
-      let minP = Infinity, maxP = -Infinity;
-      state.candles.forEach(c => {
-        if (c.low < minP) minP = c.low;
-        if (c.high > maxP) maxP = c.high;
-      });
-      const pad = (maxP - minP) * 0.18 || 0.01;
-      minP -= pad;
-      maxP += pad;
-
-      const priceToY = (p) => h - ((p - minP) / (maxP - minP)) * h;
-
-      // Draw Candles
-      const rightMargin = 55;
-      const usableW = w - rightMargin;
-      const step = usableW / state.candles.length;
-      const bodyW = Math.max(4, step * 0.62);
-
-      state.candles.forEach((c, idx) => {
-        const x = idx * step + step * 0.5;
-        const isBull = c.close >= c.open;
-        const color = isBull ? '#00e676' : '#ff4d4f';
-
-        // Wick
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(x, priceToY(c.high));
-        ctx.lineTo(x, priceToY(c.low));
-        ctx.stroke();
-
-        // Body
-        const yOpen = priceToY(c.open);
-        const yClose = priceToY(c.close);
-        const top = Math.min(yOpen, yClose);
-        const barH = Math.max(2, Math.abs(yClose - yOpen));
-        ctx.fillStyle = color;
-        ctx.fillRect(x - bodyW / 2, top, bodyW, barH);
-      });
-
-      // Active Trade Entry Line
-      if (state.activeTrade) {
-        const entryY = priceToY(state.activeTrade.entryPrice);
-        ctx.strokeStyle = state.activeTrade.dir === 'BUY' ? '#00e676' : '#ff2e63';
-        ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(0, entryY);
-        ctx.lineTo(w, entryY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // Current Price Dashed Line + Right Price Tag
-      const curY = priceToY(state.currentPrice);
-      ctx.strokeStyle = '#38bdf8';
-      ctx.setLineDash([3, 3]);
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, curY);
-      ctx.lineTo(w - rightMargin, curY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = '#0284c7';
-      ctx.fillRect(w - rightMargin + 2, curY - 9, rightMargin - 4, 18);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 10px monospace';
-      ctx.fillText(state.currentPrice.toFixed(3), w - rightMargin + 5, curY + 3.5);
-    }
-
-    function adjustStake(delta) {
-      state.stake = Math.max(1, Math.min(500, state.stake + delta));
-      document.getElementById('trade-stake').textContent = state.stake;
-      const payout = (state.stake * (1 + state.payoutRate)).toFixed(2);
-      document.getElementById('potential-payout').textContent = `$${payout}`;
-    }
-
-    function placeSimTrade(dir) {
-      if (state.activeTrade) {
-        showToast('আগের ট্রেডটি শেষ হওয়া পর্যন্ত অপেক্ষা করুন।', '⏳');
-        return;
-      }
-      if (state.demoBalance < state.stake) {
-        showToast('ডেমো ব্যালেন্স পর্যাপ্ত নয়! Reset বাটনে চাপুন।', '⚠️');
-        return;
-      }
-
-      state.demoBalance -= state.stake;
-      updateDemoBalanceUI();
-
-      const duration = parseInt(document.getElementById('sim-duration').value, 10) || 10;
-      state.activeTrade = {
-        dir,
-        stake: state.stake,
-        entryPrice: state.currentPrice,
-        secondsLeft: duration
-      };
-
-      const banner = document.getElementById('active-trade-banner');
-      const dirSpan = document.getElementById('active-trade-dir');
-      dirSpan.textContent = dir;
-      dirSpan.className = dir === 'BUY' ? 'font-bold text-emerald-400' : 'font-bold text-rose-400';
-      banner.classList.remove('hidden');
-      document.getElementById('trade-result-popup').classList.add('hidden');
-    }
-
-    function resolveSimTrade() {
-      const trade = state.activeTrade;
-      state.activeTrade = null;
-      document.getElementById('active-trade-banner').classList.add('hidden');
-
-      const won = trade.dir === 'BUY'
-        ? state.currentPrice > trade.entryPrice
-        : state.currentPrice < trade.entryPrice;
-
-      const popup = document.getElementById('trade-result-popup');
-      const amtEl = document.getElementById('trade-result-amount');
-
-      if (won) {
-        const totalReturn = trade.stake * (1 + state.payoutRate);
-        const profit = trade.stake * state.payoutRate;
-        state.demoBalance += totalReturn;
-        popup.className = 'absolute top-4 left-4 bg-emerald-500 text-slate-950 px-3.5 py-2 rounded-xl shadow-2xl border border-emerald-300';
-        amtEl.textContent = `+$${profit.toFixed(2)} $`;
+    setInterval(function () {
+      const el = document.getElementById('sf-clock');
+      if (el) el.textContent = new Date().toTimeString().slice(0, 8);
+    }, 1000);
+
+    function sfSetNote(type) {
+      const dial = document.getElementById('sf-dial');
+      const sig = document.getElementById('sf-sig');
+      if (type === 'CALL') {
+        dial.className = 'w-36 h-36 rounded-full border-2 border-emerald-400 bg-slate-950 flex flex-col items-center justify-center text-center';
+        sig.className = 'text-xl font-black text-emerald-400';
+        sig.textContent = 'CALL';
       } else {
-        popup.className = 'absolute top-4 left-4 bg-rose-600 text-white px-3.5 py-2 rounded-xl shadow-2xl border border-rose-400';
-        amtEl.textContent = `-$${trade.stake.toFixed(2)} $`;
+        dial.className = 'w-36 h-36 rounded-full border-2 border-rose-400 bg-slate-950 flex flex-col items-center justify-center text-center';
+        sig.className = 'text-xl font-black text-rose-400';
+        sig.textContent = 'PUT';
       }
-
-      updateDemoBalanceUI();
-      setTimeout(() => popup.classList.add('hidden'), 4000);
     }
 
-    function updateDemoBalanceUI() {
-      document.getElementById('demo-balance').textContent = `$${state.demoBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    }
-
-    function resetDemoBalance() {
-      state.demoBalance = 1000.00;
-      updateDemoBalanceUI();
-      showToast('ডেমো ব্যালেন্স $1,000.00 রিসেট করা হয়েছে।', '✅');
-    }
-
-    // =========================================================================
-    // TAB 3: MTG & RISK CALCULATOR
-    // =========================================================================
-    function calculateMTG() {
-      const balance = parseFloat(document.getElementById('mtg-balance').value) || 100;
-      const base = parseFloat(document.getElementById('mtg-base').value) || 2;
-      const payoutPct = (parseFloat(document.getElementById('mtg-payout').value) || 92) / 100;
-
-      const tbody = document.getElementById('mtg-table-body');
-      let rows = '';
-      let cumulativeLoss = 0;
-
-      for (let step = 1; step <= 4; step++) {
-        // Amount required to cover cumulative loss + earn base profit
-        const stake = step === 1
-          ? base
-          : (cumulativeLoss + base * payoutPct) / payoutPct;
-
-        const totalRisk = cumulativeLoss + stake;
-        const netProfit = stake * payoutPct - cumulativeLoss;
-        const exceedsBalance = totalRisk > balance;
-
-        rows += `
-          <tr class="${exceedsBalance ? 'text-rose-400 bg-rose-950/20' : 'text-slate-200'}">
-            <td class="py-2.5 px-3 font-bold">${step === 1 ? '1st Entry' : 'MTG ' + (step - 1)}</td>
-            <td class="py-2.5 px-3 font-extrabold text-cyan-300">$${stake.toFixed(2)}</td>
-            <td class="py-2.5 px-3">$${totalRisk.toFixed(2)}</td>
-            <td class="py-2.5 px-3 text-emerald-400">+$${netProfit.toFixed(2)}</td>
-          </tr>
-        `;
-        cumulativeLoss += stake;
-      }
-      tbody.innerHTML = rows;
-    }
-
-    // =========================================================================
-    // NAVIGATION & TOAST HELPERS
-    // =========================================================================
-    function switchTab(tabName) {
-      ['scanner', 'chart', 'mtg'].forEach(name => {
-        const view = document.getElementById(`view-${name}`);
-        const btn = document.getElementById(`tab-btn-${name}`);
-        if (name === tabName) {
-          view.classList.remove('hidden');
-          view.classList.add('flex');
-          btn.className = 'tab-btn active flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-indigo-600/80 to-purple-600/80 text-white shadow';
-        } else {
-          view.classList.add('hidden');
-          view.classList.remove('flex');
-          btn.className = 'tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all';
+    (function () {
+      const KEY = 'smartflow_clean_v1';
+      function load() {
+        try {
+          const d = JSON.parse(localStorage.getItem(KEY));
+          return { w: Number(d?.w) || 0, l: Number(d?.l) || 0, p: Number(d?.p) || 0 };
+        } catch {
+          return { w: 0, l: 0, p: 0 };
         }
-      });
-
-      if (tabName === 'chart') {
-        setTimeout(drawCandleChart, 50);
       }
-    }
-
-    let toastTimer = null;
-    function showToast(msg, icon = '⚡') {
-      const box = document.getElementById('toast-box');
-      document.getElementById('toast-msg').textContent = msg;
-      document.getElementById('toast-icon').textContent = icon;
-      box.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, 3200);
-    }
-
-    function hideToast() {
-      document.getElementById('toast-box').classList.add('hidden');
-    }
-
-    // Boot App
-    window.onload = function() {
-      buildDialTicks();
-      updateTimelineTimes();
-      initCandles();
-      calculateMTG();
-      updateClockAndTimers();
-
-      setInterval(updateClockAndTimers, 1000);
-      setInterval(tickLiveMarket, 400);
-      window.addEventListener('resize', drawCandleChart);
-    };
+      function save(s) {
+        localStorage.setItem(KEY, JSON.stringify(s));
+      }
+      function draw() {
+        const s = load();
+        const total = s.w + s.l;
+        const rate = total > 0 ? ((s.w / total) * 100).toFixed(1) : '0.0';
+        document.getElementById('sf-w').textContent = s.w;
+        document.getElementById('sf-l').textContent = s.l;
+        document.getElementById('sf-r').textContent = rate + '%';
+        const pEl = document.getElementById('sf-p');
+        const sign = s.p > 0 ? '+' : s.p < 0 ? '-' : '';
+        pEl.textContent = sign + '$' + Math.abs(s.p).toFixed(2);
+        pEl.className = 'text-lg font-bold ' + (s.p > 0 ? 'text-emerald-400' : s.p < 0 ? 'text-rose-400' : 'text-slate-100');
+      }
+      window.sfAdd = function (isWin) {
+        const stake = parseFloat(document.getElementById('sf-stake').value);
+        const payout = parseFloat(document.getElementById('sf-payout').value) || 0;
+        if (isNaN(stake) || stake <= 0) return;
+        const s = load();
+        if (isWin) {
+          s.w += 1;
+          s.p += stake * (payout / 100);
+        } else {
+          s.l += 1;
+          s.p -= stake;
+        }
+        save(s);
+        draw();
+      };
+      window.sfReset = function () {
+        save({ w: 0, l: 0, p: 0 });
+        draw();
+      };
+      draw();
+    })();
   </script>
 </body>
 </html>
